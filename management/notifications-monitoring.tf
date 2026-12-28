@@ -93,31 +93,3 @@ resource "aws_cloudwatch_event_target" "lambda_deployments" {
   role_arn  = aws_iam_role.eventbridge_notifications.arn
 }
 
-resource "aws_cloudwatch_event_rule" "tf_github_ref_based_assume" {
-  name        = "tf-github-ref-based-assume-notifications"
-  description = "Alert when github-actions-tf-github is assumed via the :ref:refs/heads/main fallback subject instead of :environment:production"
-
-  event_pattern = jsonencode({
-    "source" : ["aws.sts"],
-    "detail-type" : ["AWS API Call via CloudTrail"],
-    "detail" : {
-      "eventSource" : ["sts.amazonaws.com"],
-      "eventName" : ["AssumeRoleWithWebIdentity"],
-      "requestParameters" : {
-        "roleArn" : [{ "wildcard" : "*role/external/github-actions-tf-github" }]
-      },
-      "responseElements" : {
-        "assumedRoleUser" : {
-          "arn" : [{ "wildcard" : "*:ref:refs/heads/main*" }]
-        }
-      }
-    }
-  })
-}
-
-resource "aws_cloudwatch_event_target" "tf_github_ref_based_assume" {
-  rule      = aws_cloudwatch_event_rule.tf_github_ref_based_assume.name
-  target_id = "NotificationsTfGithubRefAssumeTarget"
-  arn       = aws_sns_topic.notifications.arn
-  role_arn  = aws_iam_role.eventbridge_notifications.arn
-}

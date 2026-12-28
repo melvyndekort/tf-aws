@@ -68,10 +68,9 @@ resource "aws_cloudwatch_event_target" "security_group_changes" {
   role_arn  = aws_iam_role.eventbridge_notifications.arn
 }
 
-# Role assumptions (excludes AWS services)
 resource "aws_cloudwatch_event_rule" "role_assumptions" {
   name        = "role-assumptions-notifications"
-  description = "Alert on role assumptions (excludes AWS automated systems)"
+  description = "Alert on role assumptions (excludes AWS automated systems and GitHub Actions)"
 
   event_pattern = jsonencode({
     "source" : ["aws.sts"],
@@ -80,7 +79,7 @@ resource "aws_cloudwatch_event_rule" "role_assumptions" {
       "eventName" : ["AssumeRole", "AssumeRoleWithWebIdentity", "AssumeRoleWithSAML"],
       "userIdentity" : {
         "type" : [{
-          "anything-but" : ["AWSService"]
+          "anything-but" : ["AWSService", "WebIdentityUser"]
         }]
       }
     }
